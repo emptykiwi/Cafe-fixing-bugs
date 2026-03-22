@@ -10,7 +10,7 @@ if ($conn->connect_error) {
 $sql = "
     SELECT 
         c.*, 
-        u.name AS customer_name,
+        u.fullname AS customer_name,
         u.email AS customer_email
     FROM cart c
     LEFT JOIN users u ON c.user_id = u.id

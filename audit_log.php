@@ -79,10 +79,11 @@ function getAuditLogs($conn, $limit = 100, $admin_id = null, $action = null) {
 }
 
 // Initialize audit logs table
-// FIXED: Renamed variable to $setup_conn to avoid closing the main $audit_conn in other scripts
-$setup_conn = new mysqli("localhost", "u763865560_Mancave", "ManCave2025", "u763865560_EmmanuelCafeDB");
-if (!$setup_conn->connect_error) {
-    createAuditLogsTable($setup_conn);
-    $setup_conn->close();
+// It's better to let config.php handle table creation, but we keep this for safety
+if (file_exists('db_connect.php')) {
+    include_once 'db_connect.php';
+    if (isset($conn) && !$conn->connect_error) {
+        createAuditLogsTable($conn);
+    }
 }
 ?>

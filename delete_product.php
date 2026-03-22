@@ -7,6 +7,7 @@ error_reporting(E_ALL);
 
 // 2. CONNECT TO DATABASE
 include 'db_connect.php'; 
+require_once 'audit_log.php';
 
 // 3. CHECK IF ID IS PRESENT
 if (isset($_GET['id'])) {
@@ -62,7 +63,11 @@ if (isset($_GET['id'])) {
         $stmt_delete->bind_param("i", $product_id);
         
         if ($stmt_delete->execute()) {
-            // STEP E: REDIRECT back to the main page
+            // STEP E: LOG ACTION
+            $p_name = $product['name'] ?? "ID #$product_id";
+            logAdminAction($conn, $_SESSION['user_id'] ?? 0, $_SESSION['fullname'] ?? 'Admin', 'product_to_recycle', "Moved product '$p_name' to Recycle Bin", 'products', $product_id);
+
+            // STEP F: REDIRECT back to the main page
             header("Location: practiceaddproduct.php?msg=ProductMovedToBin");
             exit();
         } else {

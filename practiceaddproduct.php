@@ -1,6 +1,7 @@
 <?php
 include 'session_check.php';
 include 'db_connect.php';
+require_once 'audit_log.php';
 
 // --- 1. HANDLE FORM SUBMISSIONS (ADD / UPDATE) ---
 $message = "";
@@ -19,7 +20,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         }
         $stmt = $conn->prepare("INSERT INTO products (name, category, price, stock, image, rating) VALUES (?, ?, ?, ?, ?, 5)");
         $stmt->bind_param("ssdis", $name, $category, $price, $stock, $image);
-        if ($stmt->execute()) { $message = "<i class='fas fa-check-circle'></i> Product added successfully!"; }
+        if ($stmt->execute()) {
+            $message = "<i class='fas fa-check-circle'></i> Product added successfully!";
+            $new_id = $conn->insert_id;
+            logAdminAction($conn, $_SESSION['user_id'] ?? 0, $_SESSION['fullname'] ?? 'Admin', 'add_product', "Added new product: $name", 'products', $new_id);
+        }
     } 
     elseif ($action == 'update') {
         $id = intval($_POST['id']);
@@ -32,7 +37,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $stmt = $conn->prepare("UPDATE products SET name=?, category=?, price=?, stock=? WHERE id=?");
             $stmt->bind_param("ssdii", $name, $category, $price, $stock, $id);
         }
-        if ($stmt->execute()) { $message = "<i class='fas fa-check-circle'></i> Product updated successfully!"; }
+        if ($stmt->execute()) {
+            $message = "<i class='fas fa-check-circle'></i> Product updated successfully!";
+            logAdminAction($conn, $_SESSION['user_id'] ?? 0, $_SESSION['fullname'] ?? 'Admin', 'update_product', "Updated product: $name", 'products', $id);
+        }
     }
 }
 
