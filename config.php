@@ -53,17 +53,19 @@ foreach ($columnsToCheck as $col => $def) {
 }
 
 // 2c) Ensure Audit Log Table Exists
-$createAuditSql = "CREATE TABLE IF NOT EXISTS `audit_log` (
+$createAuditSql = "CREATE TABLE IF NOT EXISTS `audit_logs` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `user_id` INT NULL,
-  `action` VARCHAR(64) NOT NULL,
-  `entity_type` VARCHAR(64) NULL,
-  `entity_id` INT NULL,
-  `details` JSON NULL,
-  `ip` VARCHAR(45) NULL,
-  `user_agent` VARCHAR(255) NULL,
-  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
+  `admin_id` INT NOT NULL,
+  `admin_name` VARCHAR(255) NOT NULL,
+  `action` VARCHAR(100) NOT NULL,
+  `description` TEXT NOT NULL,
+  `table_name` VARCHAR(50),
+  `record_id` INT,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_admin_id (admin_id),
+  INDEX idx_action (action),
+  INDEX idx_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci";
 mysqli_query($conn, $createAuditSql);
 
 // 2d) Ensure OTP Codes Table Exists

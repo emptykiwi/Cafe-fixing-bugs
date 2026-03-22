@@ -14,13 +14,13 @@ $where = [];
 $params = [];
 $types = '';
 
-if ($action !== '') { $where[] = 'al.action = ?'; $params[] = $action; $types .= 's'; }
-if ($from !== '') { $where[] = 'al.created_at >= ?'; $params[] = $from.' 00:00:00'; $types .= 's'; }
-if ($to !== '')   { $where[] = 'al.created_at <= ?'; $params[] = $to.' 23:59:59'; $types .= 's'; }
+if ($action !== '') { $where[] = 'action = ?'; $params[] = $action; $types .= 's'; }
+if ($from !== '') { $where[] = 'created_at >= ?'; $params[] = $from.' 00:00:00'; $types .= 's'; }
+if ($to !== '')   { $where[] = 'created_at <= ?'; $params[] = $to.' 23:59:59'; $types .= 's'; }
 
-$sql = "SELECT al.*, u.email, u.username FROM audit_log al LEFT JOIN users u ON u.id = al.user_id" .
+$sql = "SELECT * FROM audit_logs" .
        (count($where) ? (' WHERE '.implode(' AND ', $where)) : '') .
-       " ORDER BY al.id DESC LIMIT 500";
+       " ORDER BY id DESC LIMIT 500";
 
 $stmt = $conn->prepare($sql);
 if ($types) { $stmt->bind_param($types, ...$params); }
@@ -58,19 +58,19 @@ $res = $stmt->get_result();
         <button type="submit">Filter</button>
       </form>
       <table>
-        <thead><tr><th>ID</th><th>When</th><th>User</th><th>Action</th><th>Entity</th><th>Details</th><th>IP</th></tr></thead>
+        <thead><tr><th>ID</th><th>When</th><th>User</th><th>Action</th><th>Table</th><th>Record ID</th><th>Description</th></tr></thead>
         <tbody>
           <?php while($row = $res->fetch_assoc()): ?>
             <tr>
               <td><?php echo (int)$row['id']; ?></td>
               <td><?php echo htmlspecialchars($row['created_at']); ?></td>
-              <td><?php echo htmlspecialchars($row['email'] ?? $row['user_id']); ?></td>
+              <td><?php echo htmlspecialchars($row['admin_name']); ?></td>
               <td><?php echo htmlspecialchars($row['action']); ?></td>
-              <td><?php echo htmlspecialchars(($row['entity_type'] ?? '').'#'.($row['entity_id'] ?? '')); ?></td>
+              <td><?php echo htmlspecialchars($row['table_name'] ?? ''); ?></td>
+              <td><?php echo htmlspecialchars($row['record_id'] ?? ''); ?></td>
               <td style="max-width:420px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                <?php echo htmlspecialchars($row['details']); ?>
+                <?php echo htmlspecialchars($row['description']); ?>
               </td>
-              <td><?php echo htmlspecialchars($row['ip']); ?></td>
             </tr>
           <?php endwhile; ?>
         </tbody>

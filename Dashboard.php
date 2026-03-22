@@ -12,20 +12,20 @@ if ($conn->connect_error) {
 
 // --- Dynamic Metrics ---
 $total_orders_result = $conn->query("SELECT COUNT(*) as count FROM cart");
-$total_orders = $total_orders_result->fetch_assoc()['count'];
+$total_orders = $total_orders_result ? $total_orders_result->fetch_assoc()['count'] : 0;
 
 $total_delivered_result = $conn->query("SELECT COUNT(*) as count FROM cart WHERE status = 'Delivered'");
-$total_delivered = $total_delivered_result->fetch_assoc()['count'];
+$total_delivered = $total_delivered_result ? $total_delivered_result->fetch_assoc()['count'] : 0;
 
 $total_revenue_result = $conn->query("SELECT SUM(total) as sum FROM cart WHERE status = 'Delivered'");
-$total_revenue = $total_revenue_result->fetch_assoc()['sum'];
+$total_revenue = $total_revenue_result ? $total_revenue_result->fetch_assoc()['sum'] : 0;
 
 if ($total_revenue === null) {
     $total_revenue = 0;
 }
 
 $total_canceled_result = $conn->query("SELECT COUNT(*) as count FROM cart WHERE status = 'Cancelled'");
-$total_canceled = $total_canceled_result->fetch_assoc()['count'];
+$total_canceled = $total_canceled_result ? $total_canceled_result->fetch_assoc()['count'] : 0;
 
 // --- DATA FOR MESSAGE ICON ---
 $inquiry_count_result = $conn->query("SELECT COUNT(*) as count FROM inquiries WHERE status = 'new'");

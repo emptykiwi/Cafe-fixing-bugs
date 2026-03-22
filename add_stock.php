@@ -2,6 +2,8 @@
 include 'session_check.php';
 // --- Database Connection ---
 include 'db_connect.php';
+require_once 'audit_log.php';
+
 if ($conn->connect_error) {
   die("Connection failed: " . $conn->connect_error);
 }
@@ -19,6 +21,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_stock'])) {
         $stmt->bind_param("ii", $new_stock, $product_id);
         if ($stmt->execute()) {
             $successMessage = "Stock updated successfully!";
+
+            // Get product name for logging
+            $product_name = "ID #$product_id";
+            $p_stmt = $conn->prepare("SELECT name FROM products WHERE id = ?");
+            $p_stmt->bind_param("i", $product_id);
+            if ($p_stmt->execute()) {
+                $p_res = $p_stmt->get_result();
+                if ($p_row = $p_res->fetch_assoc()) {
+                    $product_name = $p_row['name'];
+                }
+            }
+            $p_stmt->close();
+
+            logAdminAction($conn, $_SESSION['user_id'] ?? 0, $_SESSION['fullname'] ?? 'Admin', 'stock_update', "Updated stock for '$product_name' to $new_stock", 'products', $product_id);
         } else {
             $errorMessage = "Error updating stock.";
         }
